@@ -1,0 +1,59 @@
+name: Validación del proyecto
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Instalar SDK del proyecto
+        shell: pwsh
+        run: |
+          $sdkmanager = Join-Path $env:ANDROID_HOME 'cmdline-tools/latest/bin/sdkmanager.bat'
+          & $sdkmanager 'platforms;android-37'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Pruebas y compilación debug
+        shell: cmd
+        run: gradlew.bat :app:testDebugUnitTest :app:createDebugUnitTestCoverageReport :app:assembleDebug
+      - name: Conservar evidencia real
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-android
+          path: |
+            app/build/reports/tests/
+            app/build/reports/coverage/
+          if-no-files-found: warn
+      - name: Verificar 80 por ciento
+        shell: pwsh
+        run: ./scripts/VerificarCobertura.ps1
+  servidores:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Backend
+        working-directory: backend
+        run: bash gradlew test jacocoTestReport bootJar
+      - name: Microservicio clima
+        working-directory: servicio-clima
+        run: bash gradlew test jacocoTestReport bootJar
+      - name: Conservar reportes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-servidores
+          path: |
+            backend/build/reports/
+            servicio-clima/build/reports/

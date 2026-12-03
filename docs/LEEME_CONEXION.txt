@@ -1,0 +1,52 @@
+LOU ARAYA MACRAME - CONEXION APP / API / POSTGRESQL
+
+1. Extraer este ZIP en una carpeta nueva. Abrir Proyecto-LouArayaMacramE-main
+   en Android Studio. No abrir la version local Proyecto-LouArayaMacramE-main(3).
+2. Mantener Docker Desktop abierto. Si louaraya_backend y louaraya_postgres
+   ya estan Up, NO ejecutar docker compose down ni borrar el volumen.
+   VERIFICAR_BACKEND.bat comprueba GET /api/productos sin modificar los datos.
+   Si los contenedores estan detenidos, docker start louaraya_postgres y
+   docker start louaraya_backend. Si no existen, usar INICIAR_BACKEND.bat.
+3. Telefono Android: activar depuracion USB, conectar el cable, aceptar
+   la autorizacion RSA. Ejecutar CONECTAR_TELEFONO_USB.bat. Luego Run en
+   Android Studio con el telefono seleccionado. En la app: Servidor > USB
+   (adb reverse) > Guardar y conectar. La URL es http://127.0.0.1:8080/.
+   Si hay varios telefonos, usar CONECTAR_TELEFONO_USB.bat SERIAL.
+   No se necesita la misma red Wi-Fi con USB; repetir reverse si se desconecta.
+4. Emulador de Android Studio: Servidor > Emulador Android.
+   URL http://10.0.2.2:8080/.
+5. Wi-Fi: misma red de confianza, consultar ipconfig en Windows.
+   En el telefono probar en navegador http://IP:8080/api/productos.
+   Si responde, seleccionar Servidor y guardar http://IP:8080/.
+   Se incluyo como ejemplo la ultima IP de Duoc: 10.31.227.19.
+   Puede cambiar y la red institucional puede bloquear trafico entre clientes.
+   Si no responde, usar USB; no desactivar firewall ni abrir PostgreSQL.
+6. En la app pulsar Actualizar. El indicador debe mostrar Conectado y el
+   numero de productos. Si falla, muestra el error y conserva cache local.
+7. En Swagger (http://localhost:8080/swagger-ui/index.html), comprobar
+   GET /api/productos, buscar MAC-012. En la app: Catalogo > Todas > MAC-012.
+   La app sincroniza al entrar a una pantalla y cada 15 segundos despues de
+   completar la sincronizacion mientras esta activa. Tambien hay boton manual.
+8. Iniciar sesion con una cuenta real del backend. Crear/editar/eliminar un
+   producto como ADMIN desde la app y consultar GET /api/productos en Swagger.
+   La app espera la respuesta HTTP antes de mostrar exito. El servidor asigna ID.
+9. La base de datos existente no se incluye ni se modifica; el volumen Docker
+   conserva los registros de Swagger. No ejecutar docker compose down -v.
+
+ALCANCE Y LIMITACIONES
+- Base utilizada: LouArayaMacrame_Proyecto_Completado (1), que contiene backend,
+  Retrofit y JWT. No se mezclaron los cambios visuales exclusivos del ZIP (3).
+- Se corrigieron conexion, autenticacion, registro, catalogo y CRUD, y se
+  conectaron los flujos de solicitudes y favoritos al repositorio compartido.
+  Edicion de solicitudes por cliente no disponible: no hay endpoint en backend.
+- Campanas, ferias, notificaciones, gestion de cuentas admin y edicion del perfil
+  conservan implementaciones previas que pueden usar datos locales. Fotos
+  personalizadas guardadas como archivos locales no se transfieren entre equipos.
+- HTTP sin TLS y las credenciales demo son solo para desarrollo local. Usar USB
+  para la presentacion; para produccion se requieren HTTPS y secretos propios.
+- Se omitieron los archivos de firma privada. Para una APK release firmada,
+  conservar el keystore y keystore.properties originales en tu equipo.
+  Si Android informa firmas incompatibles, usa la firma original o desinstala
+  la app anterior (esto elimina datos locales, no PostgreSQL).
+- No se pudo compilar Android ni ejecutar Docker en este entorno sin Android SDK
+  y sin acceso a tu telefono. Verificar con Run en Android Studio.

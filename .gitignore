@@ -1,0 +1,17 @@
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+
+# Secretos y firma de publicación: NO subir a repositorios públicos
+keystore.properties
+*.jks
+*.keystore
+FIRMA_PRIVADA.txt
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
